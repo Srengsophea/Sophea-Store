@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sophea Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .category-link {
+            transition: all 0.3s ease;
+        }
+        .category-link:hover, .category-link.active {
+            color: #4f46e5; /* indigo-600 */
+            border-bottom-color: #4f46e5; /* indigo-600 */
+        }
+        
+        /* Hide scrollbar for webkit browsers */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        /* Hide scrollbar for IE, Edge and Firefox */
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        /* Custom focus styles */
+        .form-input:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.5);
+        }
+
+        /* Brand Filter styles */
+        .brand-filter-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .brand-filter-btn.active {
+            background-color: #4f46e5; /* indigo-600 */
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border-color: #4f46e5;
+        }
+
+        /* --- Animation Classes --- */
+        .product-card {
+            /* Initial state for animation */
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.4s ease-out, transform 0.4s ease-out, box-shadow 0.3s ease;
+        }
+
+        .product-card.visible {
+             /* Final state for animation */
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .animated-button {
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+        .animated-button:hover {
+            transform: scale(1.03);
+            filter: brightness(1.1);
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out forwards;
+        }
+        .fade-out {
+            animation: fadeOut 0.3s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <!-- Header & Navigation -->
+    <header class="bg-white shadow-md sticky top-0 z-40">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="relative flex items-center justify-between h-20">
+                <!-- Main Nav Content -->
+                <div id="nav-main" class="flex items-center justify-between w-full transition-opacity duration-300">
+                    <!-- Logo -->
+                    <div id="nav-left" class="flex-shrink-0">
+                        <a href="#" class="flex items-center space-x-2">
+                             <i class="fas fa-shopping-bag text-3xl text-indigo-600"></i>
+                             <span class="text-2xl font-bold text-gray-800">Sophea<span class="text-indigo-600">Store</span></span>
+                        </a>
+                    </div>
+
+                    <!-- Desktop Navigation -->
+                    <div class="hidden md:flex md:items-center md:space-x-8">
+                        <a href="#" data-category="all" class="category-link text-gray-600 font-medium border-b-2 border-transparent pb-1 active">All</a>
+                        <a href="#" data-category="mobile" class="category-link text-gray-600 font-medium border-b-2 border-transparent pb-1">Mobile Phones</a>
+                        <a href="#" data-category="tablet" class="category-link text-gray-600 font-medium border-b-2 border-transparent pb-1">Tablets</a>
+                        <a href="#" data-category="pc" class="category-link text-gray-600 font-medium border-b-2 border-transparent pb-1">PCs</a>
+                        <a href="#" data-category="laptop" class="category-link text-gray-600 font-medium border-b-2 border-transparent pb-1">Laptops</a>
+                    </div>
+
+                    <!-- Right Side Icons -->
+                    <div id="nav-right" class="flex items-center space-x-5">
+                        <button id="search-icon-btn" class="text-gray-500 hover:text-indigo-600"><i class="fas fa-search text-xl"></i></button>
+                        <a href="#" id="cart-icon" class="text-gray-500 hover:text-indigo-600 relative">
+                            <i class="fas fa-shopping-cart text-xl"></i>
+                            <span id="cart-count" class="absolute -top-2 -right-3 bg-indigo-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                        </a>
+                        <button id="profile-icon-btn" class="text-gray-500 hover:text-indigo-600 w-8 h-8 rounded-full flex items-center justify-center">
+                           <img id="navbar-profile-img" src="https://placehold.co/40x40/e0e7ff/4f46e5?text=S" alt="User Profile" class="w-full h-full rounded-full object-cover">
+                        </button>
+                        <button id="mobile-menu-button" class="md:hidden text-gray-500 hover:text-indigo-600">
+                            <i class="fas fa-bars text-2xl"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Full Width Search Bar (Initially hidden) -->
+                <div id="search-bar-container" class="absolute inset-0 w-full h-full bg-white flex items-center px-4 opacity-0 pointer-events-none transition-opacity duration-300">
+                    <div class="relative w-full">
+                        <input type="text" id="search-input" placeholder="Search for products..." class="w-full py-2 pl-4 pr-10 text-gray-700 bg-gray-100 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button id="close-search-btn" class="absolute inset-y-0 right-0 flex items-center pr-4 text-gray-600 hover:text-gray-900">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Navigation -->
+            <div id="mobile-menu" class="md:hidden hidden pb-4">
+                 <a href="#" data-category="all" class="block py-2 px-4 text-sm text-gray-700 hover:bg-indigo-50 rounded category-link-mobile active-mobile">All</a>
+                 <a href="#" data-category="mobile" class="block py-2 px-4 text-sm text-gray-700 hover:bg-indigo-50 rounded category-link-mobile">Mobile Phones</a>
+                 <a href="#" data-category="tablet" class="block py-2 px-4 text-sm text-gray-700 hover:bg-indigo-50 rounded category-link-mobile">Tablets</a>
+                 <a href="#" data-category="pc" class="block py-2 px-4 text-sm text-gray-700 hover:bg-indigo-50 rounded category-link-mobile">PCs</a>
+                 <a href="#" data-category="laptop" class="block py-2 px-4 text-sm text-gray-700 hover:bg-indigo-50 rounded category-link-mobile">Laptops</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <h1 id="category-title" class="text-2xl md:text-3xl font-bold text-gray-800 mb-4">All Products</h1>
+        <div class="flex flex-wrap items-center gap-2 mb-8" id="brand-filters">
+            <!-- Brand filter buttons will be inserted here -->
+        </div>
+        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
+            <!-- Product cards will be inserted here by JavaScript -->
+        </div>
+    </main>
+
+    <!-- Recommended Products -->
+    <section id="recommended-section" class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-8">You Might Also Like</h2>
+        <div id="recommended-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
+            <!-- Recommended product cards will be inserted here -->
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <!-- Top section with links -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Sophea Store</h3>
+                    <p class="text-gray-400">Your one-stop shop for the latest and greatest in electronics.</p>
+                    <div class="flex space-x-4 mt-4">
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-facebook-f text-xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-twitter text-xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-instagram text-xl"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Shop</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white">Mobile Phones</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Tablets</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">PCs</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Laptops</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Support</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white">Contact Us</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">FAQ</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Shipping</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Returns</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Contact Us</h3>
+                    <address class="not-italic text-gray-400 space-y-2">
+                        <p>123 Tech Avenue<br>Silicon Valley, CA 94103</p>
+                        <p>Phone: (123) 456-7890</p>
+                        <p>Email: contact@sopheastore.com</p>
+                    </address>
+                </div>
+            </div>
+
+            <!-- Map and Hours section -->
+            <div class="border-t border-gray-700 mt-8 pt-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div>
+                         <h3 class="text-lg font-semibold mb-4">Our Location</h3>
+                         <div class="relative w-full rounded-lg overflow-hidden" style="padding-top: 56.25%;"> <!-- 16:9 Aspect Ratio -->
+                            <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3153.086438392039!2d144.9537353159042!3d-37.81631627975159!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6ad642af0f11fd81%3A0xb6899234e561db11!2sFederation%20Square!5e0!3m2!1sen!2sau!4v1612012012012"
+                            style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                         </div>
+                    </div>
+                     <div>
+                         <h3 class="text-lg font-semibold mb-4">Store Hours</h3>
+                        <ul class="text-gray-400 space-y-1">
+                            <li><strong>Monday - Friday:</strong> 9:00 AM - 8:00 PM</li>
+                            <li><strong>Saturday:</strong> 10:00 AM - 6:00 PM</li>
+                            <li><strong>Sunday:</strong> Closed</li>
+                        </ul>
+                     </div>
+                </div>
+            </div>
+
+            <!-- Copyright section -->
+            <div class="border-t border-gray-700 mt-8 pt-6 text-center text-gray-500">
+                <p>&copy; 2025 Sophea Store. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Global Overlays & Modals -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 bg-green-500 text-white py-3 px-6 rounded-lg shadow-lg z-[100] transform translate-x-full transition-transform duration-300 ease-in-out"></div>
+    
+    <!-- Slide-out Shopping Cart -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-50 transition-opacity duration-300 opacity-0 pointer-events-none"></div>
+    <div id="cart-panel" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+        <div class="flex justify-between items-center p-5 border-b">
+            <h2 class="text-2xl font-bold text-gray-800">Your Cart</h2>
+            <button id="close-cart-btn" class="text-gray-500 hover:text-gray-800 text-2xl"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="cart-items-container" class="flex-grow p-5 overflow-y-auto"></div>
+        <div class="p-5 border-t bg-gray-50">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-lg font-medium text-gray-600">Subtotal:</span>
+                <span id="cart-subtotal" class="text-xl font-bold text-gray-800">$0.00</span>
+            </div>
+            <button id="checkout-btn" class="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 font-semibold disabled:bg-gray-400 animated-button">
+                Proceed to Checkout
+            </button>
+        </div>
+    </div>
+
+    <!-- Product Detail Modal -->
+    <div id="product-detail-overlay" class="fixed inset-0 bg-black bg-opacity-60 z-[60] transition-opacity duration-300 opacity-0 pointer-events-none"></div>
+    <div id="product-detail-modal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11/12 max-w-3xl bg-white rounded-lg shadow-2xl z-[60] transform scale-95 transition-all duration-300 opacity-0 pointer-events-none flex flex-col max-h-[90vh]">
+        <div class="flex justify-between items-center p-4 border-b">
+            <h2 id="modal-title" class="text-xl md:text-2xl font-bold text-gray-800">Product Details</h2>
+            <button id="close-modal-btn" class="text-gray-500 hover:text-gray-800 text-2xl"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="modal-content" class="p-6 overflow-y-auto"></div>
+        <div id="modal-footer" class="p-4 bg-gray-50 border-t"></div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkout-overlay" class="fixed inset-0 bg-black bg-opacity-60 z-[70] transition-opacity duration-300 opacity-0 pointer-events-none"></div>
+    <div id="checkout-modal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11/12 max-w-4xl bg-gray-50 rounded-lg shadow-2xl z-[70] transform scale-95 transition-all duration-300 opacity-0 pointer-events-none flex flex-col max-h-[95vh]">
+        <div class="flex justify-between items-center p-5 border-b bg-white rounded-t-lg">
+            <h2 class="text-2xl font-bold text-gray-800">Checkout</h2>
+            <button id="close-checkout-btn" class="text-gray-500 hover:text-gray-800 text-2xl"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="p-6 overflow-y-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Left side: Form -->
+            <div class="bg-white p-6 rounded-lg shadow-sm">
+                <form id="checkout-form">
+                    <h3 class="text-xl font-semibold mb-4 text-gray-700 border-b pb-2">Shipping Information</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="name" class="block text-sm font-medium text-gray-600">Full Name</label>
+                            <input type="text" id="name" name="name" required class="form-input mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                        </div>
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-600">Email Address</label>
+                            <input type="email" id="email" name="email" required class="form-input mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                        </div>
+                        <div class="sm:col-span-2">
+                             <label for="address" class="block text-sm font-medium text-gray-600">Address</label>
+                            <input type="text" id="address" name="address" required class="form-input mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                        </div>
+                         <div>
+                            <label for="city" class="block text-sm font-medium text-gray-600">City</label>
+                            <input type="text" id="city" name="city" required class="form-input mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                        </div>
+                         <div>
+                            <label for="zip" class="block text-sm font-medium text-gray-600">ZIP / Postal Code</label>
+                            <input type="text" id="zip" name="zip" required class="form-input mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                        </div>
+                    </div>
+
+                    <h3 class="text-xl font-semibold mb-4 mt-8 text-gray-700 border-b pb-2">Payment Details</h3>
+                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="sm:col-span-2">
+                             <label for="card-number" class="block text-sm font-medium text-gray-600">Card Number</label>
+                            <input type="text" id="card-number" placeholder="•••• •••• •••• ••••" required class="form-input mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                        </div>
+                         <div>
+                            <label for="expiry" class="block text-sm font-medium text-gray-600">Expiry Date</label>
+                            <input type="text" id="expiry" placeholder="MM / YY" required class="form-input mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                        </div>
+                         <div>
+                            <label for="cvc" class="block text-sm font-medium text-gray-600">CVC</label>
+                            <input type="text" id="cvc" placeholder="•••" required class="form-input mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <!-- Right side: Order Summary -->
+            <div class="bg-white p-6 rounded-lg shadow-sm flex flex-col">
+                <h3 class="text-xl font-semibold mb-4 text-gray-700 border-b pb-2">Order Summary</h3>
+                <div id="checkout-summary" class="flex-grow space-y-4 overflow-y-auto no-scrollbar">
+                    <!-- Checkout summary items here -->
+                </div>
+                 <div class="border-t pt-4 mt-4">
+                    <div class="flex justify-between text-lg font-medium">
+                        <span>Total:</span>
+                        <span id="checkout-total">$0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="p-5 border-t bg-white rounded-b-lg">
+            <button type="submit" form="checkout-form" id="place-order-btn" class="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 font-semibold text-lg animated-button">
+                Place Order
+            </button>
+        </div>
+    </div>
+    
+    <!-- Auth Modal -->
+    <div id="auth-overlay" class="fixed inset-0 bg-black bg-opacity-60 z-[80] transition-opacity duration-300 opacity-0 pointer-events-none"></div>
+    <div id="auth-modal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11/12 max-w-md bg-white rounded-lg shadow-2xl z-[80] transform scale-95 transition-all duration-300 opacity-0 pointer-events-none">
+        <div class="relative p-6">
+            <button id="close-auth-btn" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800 text-2xl"><i class="fas fa-times"></i></button>
+            
+            <!-- Login Form -->
+            <div id="login-form-container">
+                <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Login</h2>
+                <form id="login-form">
+                    <div class="mb-4">
+                        <label for="login-email" class="block text-sm font-medium text-gray-600">Email</label>
+                        <input type="email" id="login-email" required class="form-input mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                    </div>
+                    <div class="mb-6">
+                        <label for="login-password" class="block text-sm font-medium text-gray-600">Password</label>
+                        <input type="password" id="login-password" required class="form-input mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                    </div>
+                    <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 font-semibold animated-button">Login</button>
+                </form>
+                <p class="text-center text-sm text-gray-600 mt-4">
+                    Don't have an account? <a href="#" id="show-register-form" class="font-medium text-indigo-600 hover:text-indigo-500">Register</a>
+                </p>
+            </div>
+
+            <!-- Register Form -->
+            <div id="register-form-container" class="hidden">
+                 <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Create Account</h2>
+                <form id="register-form">
+                    <div class="mb-4">
+                        <label for="register-name" class="block text-sm font-medium text-gray-600">Full Name</label>
+                        <input type="text" id="register-name" required class="form-input mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                    </div>
+                    <div class="mb-4">
+                        <label for="register-email" class="block text-sm font-medium text-gray-600">Email</label>
+                        <input type="email" id="register-email" required class="form-input mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                    </div>
+                    <div class="mb-6">
+                        <label for="register-password" class="block text-sm font-medium text-gray-600">Password</label>
+                        <input type="password" id="register-password" required class="form-input mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                    </div>
+                    <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 font-semibold animated-button">Create Account</button>
+                </form>
+                <p class="text-center text-sm text-gray-600 mt-4">
+                    Already have an account? <a href="#" id="show-login-form" class="font-medium text-indigo-600 hover:text-indigo-500">Login</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profile-overlay" class="fixed inset-0 bg-black bg-opacity-60 z-[80] transition-opacity duration-300 opacity-0 pointer-events-none"></div>
+    <div id="profile-modal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11/12 max-w-md bg-white rounded-lg shadow-2xl z-[80] transform scale-95 transition-all duration-300 opacity-0 pointer-events-none">
+        <div class="relative p-8">
+             <button id="close-profile-btn" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-2xl"><i class="fas fa-times"></i></button>
+             <div class="flex flex-col items-center">
+                <div class="relative w-24 h-24 rounded-full bg-indigo-100 flex items-center justify-center mb-4 ring-4 ring-indigo-200">
+                    <img id="profile-modal-img" src="https://placehold.co/96x96/e0e7ff/4f46e5?text=S" class="w-full h-full object-cover rounded-full" alt="Profile Picture">
+                    <label for="profile-image-upload" class="absolute bottom-0 right-0 bg-indigo-600 text-white rounded-full w-8 h-8 flex items-center justify-center cursor-pointer hover:bg-indigo-700">
+                        <i class="fas fa-camera"></i>
+                        <input type="file" id="profile-image-upload" class="hidden" accept="image/*">
+                    </label>
+                </div>
+                <h2 id="profile-name-header" class="text-2xl font-bold text-gray-800"></h2>
+                <p id="profile-email-header" class="text-sm text-gray-500 mb-6"></p>
+            </div>
+             <div class="space-y-4 border-t pt-6">
+                 <div>
+                     <label class="block text-xs font-medium text-gray-500 uppercase">Member Since</label>
+                     <p id="profile-join-date" class="text-md text-gray-800"></p>
+                 </div>
+                 <div>
+                    <div class="flex justify-between items-center">
+                        <label class="block text-xs font-medium text-gray-500 uppercase">Default Shipping Address</label>
+                        <button id="edit-address-btn" class="text-sm text-indigo-600 hover:text-indigo-800 font-semibold">Edit</button>
+                    </div>
+                     <input type="text" id="profile-address-input" class="w-full text-md text-gray-800 bg-gray-100 p-2 rounded-md mt-1 border border-transparent" readonly>
+                 </div>
+             </div>
+             <button id="logout-btn" class="mt-8 w-full bg-red-600 text-white py-3 rounded-lg hover:bg-red-700 font-semibold animated-button">Logout</button>
+        </div>
+    </div>
+
+    <!-- Login Prompt Modal -->
+    <div id="login-prompt-overlay" class="fixed inset-0 bg-black bg-opacity-60 z-[90] transition-opacity duration-300 opacity-0 pointer-events-none"></div>
+    <div id="login-prompt-modal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11/12 max-w-sm bg-white rounded-lg shadow-2xl z-[90] transform scale-95 transition-all duration-300 opacity-0 pointer-events-none p-6 text-center">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">Please Login</h2>
+        <p class="text-gray-600 mb-6">You need to be logged in to perform this action.</p>
+        <div class="flex justify-center gap-4">
+            <button id="prompt-login-btn" class="w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 font-semibold">Login</button>
+            <button id="prompt-register-btn" class="w-full bg-gray-600 text-white py-2 rounded-lg hover:bg-gray-700 font-semibold">Register</button>
+        </div>
+        <button id="close-prompt-btn" class="absolute top-2 right-2 text-gray-400 hover:text-gray-600 text-xl"><i class="fas fa-times"></i></button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Sample Product Data ---
+            const products = [
+                // Mobiles
+                { id: 1, name: 'Galaxy S25 Ultra', price: 1299, category: 'mobile', brand: 'Samsung', image: 'https://placehold.co/400x400/7c3aed/ffffff?text=Galaxy+S25', specs: { Display: '6.8" Dynamic AMOLED', Storage: '512GB', RAM: '16GB', Camera: '200MP Quad Camera' } },
+                { id: 2, name: 'Pixel 9 Pro', price: 999, category: 'mobile', brand: 'Google', image: 'https://placehold.co/400x400/db2777/ffffff?text=Pixel+9+Pro', specs: { Display: '6.7" OLED, 120Hz', Storage: '256GB', RAM: '12GB', Camera: '50MP Triple Camera' } },
+                { id: 3, name: 'iPhone 17 Pro', price: 1199, category: 'mobile', brand: 'Apple', image: 'https://placehold.co/400x400/16a34a/ffffff?text=iPhone+17', specs: { Display: '6.7" Super Retina XDR', Storage: '512GB', RAM: '8GB', Camera: '48MP Pro System' } },
+                { id: 4, name: 'OnePlus 13', price: 799, category: 'mobile', brand: 'OnePlus', image: 'https://placehold.co/400x400/ca8a04/ffffff?text=OnePlus+13', specs: { Display: '6.7" Fluid AMOLED', Storage: '256GB', RAM: '12GB', Camera: '50MP Triple Camera' } },
+                { id: 13, name: 'Redmi Note 14', price: 399, category: 'mobile', brand: 'Xiaomi', image: 'https://placehold.co/400x400/0891b2/ffffff?text=Redmi+14', specs: { Display: '6.6" IPS LCD', Storage: '128GB', RAM: '6GB', Camera: '108MP Triple Camera' } },
+
+                // Tablets
+                { id: 5, name: 'Galaxy Tab S10', price: 749, category: 'tablet', brand: 'Samsung', image: 'https://placehold.co/400x400/1d4ed8/ffffff?text=Tab+S10', specs: { Display: '11" Dynamic AMOLED', Storage: '256GB', 'Stylus Support': 'Yes' } },
+                { id: 6, name: 'Surface Pro 10', price: 999, category: 'tablet', brand: 'Microsoft', image: 'https://placehold.co/400x400/6d28d9/ffffff?text=Surface+Pro', specs: { Display: '13" PixelSense', Storage: '256GB', 'Operating System': 'Windows 11' } },
+                { id: 7, name: 'Yoga Tab 13', price: 679, category: 'tablet', brand: 'Lenovo', image: 'https://placehold.co/400x400/be123c/ffffff?text=Yoga+Tab', specs: { Display: '13" 2K LTPS', Storage: '128GB', 'Battery Life': '12 Hours' } },
+                { id: 14, name: 'iPad Pro', price: 999, category: 'tablet', brand: 'Apple', image: 'https://placehold.co/400x400/4d7c0f/ffffff?text=iPad+Pro', specs: { Display: '11" Liquid Retina XDR', Storage: '256GB', 'Chip': 'Apple M4' } },
+
+                // PCs
+                { id: 8, name: 'MSI Trident X', price: 2499, category: 'pc', brand: 'MSI', image: 'https://placehold.co/400x400/047857/ffffff?text=Trident+X', specs: { CPU: 'Intel Core i9', RAM: '32GB DDR5', Storage: '2TB NVMe SSD', GPU: 'NVIDIA RTX 4080' } },
+                { id: 9, name: 'Alienware Aurora', price: 2199, category: 'pc', brand: 'Alienware', image: 'https://placehold.co/400x400/a16207/ffffff?text=Aurora', specs: { CPU: 'AMD Ryzen 9', RAM: '32GB DDR5', Storage: '1TB NVMe SSD', GPU: 'NVIDIA RTX 4070 Ti' } },
+                { id: 15, name: 'Corsair Vengeance', price: 1899, category: 'pc', brand: 'Corsair', image: 'https://placehold.co/400x400/1e293b/ffffff?text=Vengeance', specs: { CPU: 'Intel Core i7', RAM: '32GB DDR5', Storage: '2TB NVMe SSD', GPU: 'NVIDIA RTX 4070' } },
+                { id: 17, name: 'HP Omen 45L', price: 2899, category: 'pc', brand: 'HP', image: 'https://placehold.co/400x400/581c87/ffffff?text=Omen+PC', specs: { CPU: 'Intel Core i9', RAM: '64GB DDR5', Storage: '2TB NVMe SSD', GPU: 'NVIDIA RTX 4090' } },
+
+                // Laptops
+                { id: 10, name: 'ZenBook Duo', price: 1999, category: 'laptop', brand: 'Asus', image: 'https://placehold.co/400x400/0f766e/ffffff?text=ZenBook', specs: { Display: '14" Dual OLED', CPU: 'Intel Core Ultra 9', RAM: '32GB', Storage: '1TB SSD' } },
+                { id: 11, name: 'HP Spectre x360', price: 1599, category: 'laptop', brand: 'HP', image: 'https://placehold.co/400x400/4c1d95/ffffff?text=Spectre', specs: { Display: '14" OLED Touch', CPU: 'Intel Core Ultra 7', RAM: '16GB', Storage: '1TB SSD' } },
+                { id: 12, name: 'Razer Blade 16', price: 2699, category: 'laptop', brand: 'Razer', image: 'https://placehold.co/400x400/9f1239/ffffff?text=Razer+Blade', specs: { Display: '16" QHD+ 240Hz', CPU: 'Intel Core i9', RAM: '32GB', Storage: '1TB SSD', GPU: 'NVIDIA RTX 4070' } },
+                { id: 16, name: 'MacBook Pro 14', price: 1999, category: 'laptop', brand: 'Apple', image: 'https://placehold.co/400x400/78716c/ffffff?text=MacBook', specs: { Display: '14" Liquid Retina XDR', CPU: 'Apple M4 Pro', RAM: '18GB', Storage: '1TB SSD' } }
+            ];
+
+            // DOM Elements
+            const productGrid = document.getElementById('product-grid');
+            const recommendedGrid = document.getElementById('recommended-grid');
+            const recommendedSection = document.getElementById('recommended-section');
+            const categoryTitle = document.getElementById('category-title');
+            const brandFiltersContainer = document.getElementById('brand-filters');
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const cartCountElement = document.getElementById('cart-count');
+            const toastNotification = document.getElementById('toast-notification');
+            
+            // Cart Elements
+            const cartIcon = document.getElementById('cart-icon');
+            const cartPanel = document.getElementById('cart-panel');
+            const cartOverlay = document.getElementById('cart-overlay');
+            const closeCartBtn = document.getElementById('close-cart-btn');
+            const cartItemsContainer = document.getElementById('cart-items-container');
+            const cartSubtotalElement = document.getElementById('cart-subtotal');
+            const checkoutBtn = document.getElementById('checkout-btn');
+
+            // Product Detail Modal elements
+            const productDetailModal = document.getElementById('product-detail-modal');
+            const productDetailOverlay = document.getElementById('product-detail-overlay');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const modalTitle = document.getElementById('modal-title');
+            const modalContent = document.getElementById('modal-content');
+            const modalFooter = document.getElementById('modal-footer');
+
+            // Search Elements
+            const navMain = document.getElementById('nav-main');
+            const searchIconBtn = document.getElementById('search-icon-btn');
+            const searchBarContainer = document.getElementById('search-bar-container');
+            const closeSearchBtn = document.getElementById('close-search-btn');
+            const searchInput = document.getElementById('search-input');
+
+            // Checkout Modal Elements
+            const checkoutModal = document.getElementById('checkout-modal');
+            const checkoutOverlay = document.getElementById('checkout-overlay');
+            const closeCheckoutBtn = document.getElementById('close-checkout-btn');
+            const checkoutForm = document.getElementById('checkout-form');
+            const checkoutSummaryContainer = document.getElementById('checkout-summary');
+            const checkoutTotalElement = document.getElementById('checkout-total');
+
+            // Auth Elements
+            const profileIconBtn = document.getElementById('profile-icon-btn');
+            const navbarProfileImg = document.getElementById('navbar-profile-img');
+            const authModal = document.getElementById('auth-modal');
+            const authOverlay = document.getElementById('auth-overlay');
+            const closeAuthBtn = document.getElementById('close-auth-btn');
+            const loginFormContainer = document.getElementById('login-form-container');
+            const registerFormContainer = document.getElementById('register-form-container');
+            const showRegisterFormBtn = document.getElementById('show-register-form');
+            const showLoginFormBtn = document.getElementById('show-login-form');
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+
+            // Profile Modal Elements
+            const profileModal = document.getElementById('profile-modal');
+            const profileOverlay = document.getElementById('profile-overlay');
+            const closeProfileBtn = document.getElementById('close-profile-btn');
+            const profileModalImg = document.getElementById('profile-modal-img');
+            const profileImageUpload = document.getElementById('profile-image-upload');
+            const profileNameHeader = document.getElementById('profile-name-header');
+            const profileEmailHeader = document.getElementById('profile-email-header');
+            const profileJoinDate = document.getElementById('profile-join-date');
+            const profileAddressInput = document.getElementById('profile-address-input');
+            const editAddressBtn = document.getElementById('edit-address-btn');
+            const logoutBtn = document.getElementById('logout-btn');
+
+            // Login Prompt Elements
+            const loginPromptModal = document.getElementById('login-prompt-modal');
+            const loginPromptOverlay = document.getElementById('login-prompt-overlay');
+            const promptLoginBtn = document.getElementById('prompt-login-btn');
+            const promptRegisterBtn = document.getElementById('prompt-register-btn');
+            const closePromptBtn = document.getElementById('close-prompt-btn');
+
+            let cartItems = [];
+            let activeBrand = 'all';
+            let currentUser = null; // null if not logged in
+            let users = []; // Array to store registered users
+
+            const defaultProfileIcon = `https://placehold.co/40x40/e0e7ff/4f46e5?text=S`;
+
+            // --- Core Functions ---
+            function showToast(message, isSuccess = true) {
+                toastNotification.textContent = message;
+                toastNotification.className = `fixed bottom-5 right-5 text-white py-3 px-6 rounded-lg shadow-lg z-[100] transform transition-transform duration-300 ease-in-out ${isSuccess ? 'bg-green-500' : 'bg-red-500'}`;
+                toastNotification.classList.remove('translate-x-full');
+                setTimeout(() => {
+                    toastNotification.classList.add('translate-x-full');
+                }, 3000);
+            }
+
+            function toggleCart() {
+                const isHidden = cartOverlay.classList.contains('opacity-0');
+                if (isHidden) {
+                    cartOverlay.classList.remove('opacity-0', 'pointer-events-none');
+                    cartPanel.classList.remove('translate-x-full');
+                } else {
+                    cartOverlay.classList.add('opacity-0', 'pointer-events-none');
+                    cartPanel.classList.add('translate-x-full');
+                }
+            }
+
+            function renderCart() {
+                cartItemsContainer.innerHTML = '';
+                if (cartItems.length === 0) {
+                    cartItemsContainer.innerHTML = '<p class="text-gray-500 text-center my-10">Your cart is empty.</p>';
+                    checkoutBtn.disabled = true;
+                } else {
+                    checkoutBtn.disabled = false;
+                    cartItems.forEach(item => {
+                        const cartItemHTML = `
+                            <div class="flex items-center justify-between py-4 border-b last:border-b-0">
+                                <div class="flex items-center space-x-4 flex-grow cursor-pointer cart-item-info" data-id="${item.id}">
+                                    <img src="${item.image}" alt="${item.name}" class="w-16 h-16 object-cover rounded-md">
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800">${item.name}</h4>
+                                        <p class="text-gray-600">$${item.price.toFixed(2)}</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <button data-id="${item.id}" class="cart-quantity-decrease w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300 flex items-center justify-center text-lg font-bold">-</button>
+                                    <span class="font-medium text-lg w-8 text-center">${item.quantity}</span>
+                                    <button data-id="${item.id}" class="cart-quantity-increase w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300 flex items-center justify-center text-lg font-bold">+</button>
+                                    <button data-id="${item.id}" class="cart-remove-item text-red-500 hover:text-red-700 text-lg ml-2"><i class="fas fa-trash-alt"></i></button>
+                                </div>
+                            </div>`;
+                        cartItemsContainer.innerHTML += cartItemHTML;
+                    });
+                }
+                const subtotal = cartItems.reduce((total, item) => total + (item.price * item.quantity), 0);
+                cartSubtotalElement.textContent = `$${subtotal.toFixed(2)}`;
+                const totalQuantity = cartItems.reduce((total, item) => total + item.quantity, 0);
+                cartCountElement.textContent = totalQuantity;
+            }
+
+            function createProductCardHTML(product) {
+                 return `
+                    <div class="product-card bg-white rounded-lg shadow-sm overflow-hidden flex flex-col">
+                        <div class="product-info-trigger cursor-pointer flex-grow flex flex-col p-5" data-id="${product.id}">
+                            <div class="w-full h-48 bg-gray-200 flex items-center justify-center mb-4 rounded-md overflow-hidden">
+                                <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/400x400/cccccc/ffffff?text=Image+Not+Found';">
+                            </div>
+                            <h3 class="text-lg md:text-xl font-semibold text-gray-800">${product.name}</h3>
+                            <p class="text-sm text-gray-500 capitalize">${product.brand}</p>
+                            <div class="mt-4 flex-grow"><span class="text-xl md:text-2xl font-bold text-indigo-600">$${product.price}</span></div>
+                        </div>
+                        <div class="px-5 pb-5">
+                            <button data-id="${product.id}" class="add-to-cart-btn mt-2 w-full bg-indigo-600 text-white py-2 rounded-md hover:bg-indigo-700 animated-button flex items-center justify-center space-x-2">
+                                <i class="fas fa-cart-plus"></i><span>Add to Cart</span>
+                            </button>
+                        </div>
+                    </div>`;
+            }
+
+            function renderProducts(productsToRender, gridElement = productGrid) {
+                gridElement.innerHTML = '';
+                if(productsToRender.length === 0 && gridElement === productGrid) {
+                    gridElement.innerHTML = `<p class="text-gray-500 col-span-full text-center text-xl py-10">No products found.</p>`;
+                    return;
+                }
+                
+                const fragment = document.createDocumentFragment();
+                productsToRender.forEach(product => {
+                    const cardWrapper = document.createElement('div');
+                    cardWrapper.innerHTML = createProductCardHTML(product).trim();
+                    fragment.appendChild(cardWrapper.firstChild);
+                });
+                gridElement.appendChild(fragment);
+
+                const cards = gridElement.querySelectorAll('.product-card');
+                cards.forEach((card, index) => {
+                    setTimeout(() => {
+                        card.classList.add('visible');
+                    }, index * 75);
+                });
+            }
+
+            function renderBrandFilters(category) {
+                let brands;
+                if (category === 'all') {
+                    brands = [...new Set(products.map(p => p.brand))];
+                } else {
+                    brands = [...new Set(products.filter(p => p.category === category).map(p => p.brand))];
+                }
+                brands.sort();
+
+                brandFiltersContainer.innerHTML = `
+                    <button data-brand="all" class="brand-filter-btn active px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-full hover:bg-gray-50">All Brands</button>
+                    ${brands.map(brand => `
+                        <button data-brand="${brand}" class="brand-filter-btn px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-full hover:bg-gray-50">${brand}</button>
+                    `).join('')}
+                `;
+            }
+
+            function filterAndRenderProducts(category = 'all', brand = 'all', searchTerm = '') {
+                let filtered = [...products];
+                
+                if (category !== 'all') {
+                    filtered = filtered.filter(p => p.category === category);
+                }
+                if (brand !== 'all') {
+                    filtered = filtered.filter(p => p.brand === brand);
+                }
+
+                if (searchTerm) {
+                    filtered = filtered.filter(p => 
+                        p.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                        p.brand.toLowerCase().includes(searchTerm.toLowerCase())
+                    );
+                    recommendedSection.classList.add('hidden');
+                } else {
+                    recommendedSection.classList.remove('hidden');
+                }
+                
+                renderProducts(filtered);
+            }
+
+            function handleCategoryClick(event) {
+                event.preventDefault();
+                const category = event.target.dataset.category;
+                const links = document.querySelectorAll('.category-link, .category-link-mobile');
+
+                links.forEach(link => {
+                    const isMobile = link.classList.contains('category-link-mobile');
+                    const isActive = link.dataset.category === category;
+                    link.classList.toggle(isMobile ? 'active-mobile' : 'active', isActive);
+                    if (isMobile) {
+                        link.classList.toggle('bg-indigo-100', isActive);
+                        link.classList.toggle('font-semibold', isActive);
+                    }
+                });
+                
+                categoryTitle.textContent = event.target.textContent;
+                activeBrand = 'all';
+                renderBrandFilters(category);
+                searchInput.value = '';
+                filterAndRenderProducts(category, activeBrand, '');
+                
+                if (event.target.closest('#mobile-menu')) {
+                    mobileMenu.classList.add('hidden');
+                }
+            }
+            
+            function handleAddToCart(productId) {
+                if (!currentUser) {
+                    showModal(loginPromptModal, loginPromptOverlay);
+                    return;
+                }
+
+                const existingItem = cartItems.find(item => item.id === productId);
+                if (existingItem) {
+                    existingItem.quantity++;
+                } else {
+                    const productToAdd = products.find(p => p.id === productId);
+                    cartItems.push({ ...productToAdd, quantity: 1 });
+                }
+                renderCart();
+                showToast('Item added to cart!');
+            }
+
+            function updateCartQuantity(productId, change) {
+                const itemIndex = cartItems.findIndex(item => item.id === productId);
+                if (itemIndex > -1) {
+                    cartItems[itemIndex].quantity += change;
+                    if (cartItems[itemIndex].quantity <= 0) {
+                        cartItems.splice(itemIndex, 1);
+                    }
+                    renderCart();
+                }
+            }
+
+            // --- Modals Logic ---
+            function showModal(modal, overlay) {
+                overlay.classList.remove('opacity-0', 'pointer-events-none');
+                modal.classList.remove('opacity-0', 'pointer-events-none', 'scale-95');
+            }
+
+            function hideModal(modal, overlay) {
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                modal.classList.add('opacity-0', 'pointer-events-none', 'scale-95');
+            }
+            
+            function showProductDetail(productId) {
+                const product = products.find(p => p.id === productId);
+                if (!product) return;
+
+                modalTitle.textContent = product.name;
+                let specsHTML = Object.entries(product.specs).map(([key, value]) => `
+                    <li class="flex justify-between border-b pb-2 text-sm"><span class="font-medium text-gray-600">${key}:</span><span class="text-gray-800 text-right">${value}</span></li>
+                `).join('');
+
+                modalContent.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="flex items-center justify-center p-4 bg-gray-100 rounded-lg"><img src="${product.image}" alt="${product.name}" class="w-full max-w-xs h-auto object-contain"></div>
+                        <div>
+                            <p class="text-3xl font-bold text-indigo-600 mb-4">$${product.price.toFixed(2)}</p>
+                            <h3 class="text-lg font-bold mb-2 text-gray-700">Specifications:</h3>
+                            <ul class="space-y-2">${specsHTML}</ul>
+                        </div>
+                    </div>`;
+                
+                modalFooter.innerHTML = `<button data-id="${product.id}" class="buy-now-btn w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 font-semibold animated-button">Buy Now</button>`;
+                
+                showModal(productDetailModal, productDetailOverlay);
+            }
+            
+            function showCheckoutModal() {
+                if (!currentUser) {
+                    showModal(loginPromptModal, loginPromptOverlay);
+                    return;
+                }
+                toggleCart();
+                showModal(checkoutModal, checkoutOverlay);
+                
+                checkoutSummaryContainer.innerHTML = cartItems.map(item => `
+                    <div class="flex items-center justify-between text-sm">
+                        <div class="flex items-center space-x-3">
+                            <img src="${item.image}" class="w-12 h-12 rounded-md object-cover">
+                            <div>
+                                <p class="font-semibold">${item.name}</p>
+                                <p class="text-gray-600">Qty: ${item.quantity}</p>
+                            </div>
+                        </div>
+                        <p class="font-medium">$${(item.price * item.quantity).toFixed(2)}</p>
+                    </div>
+                `).join('');
+                
+                const total = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+                checkoutTotalElement.textContent = `$${total.toFixed(2)}`;
+            }
+
+            // --- Auth Functions ---
+            function updateAuthUI() {
+                if (currentUser) {
+                    navbarProfileImg.src = currentUser.profileImage || defaultProfileIcon.replace('?text=S', `?text=${currentUser.name.charAt(0).toUpperCase()}`);
+                    navbarProfileImg.classList.remove('p-1');
+                } else {
+                    navbarProfileImg.src = defaultProfileIcon;
+                    navbarProfileImg.classList.add('p-1');
+                }
+            }
+
+            function showAuthModal(showRegister = false) {
+                if (showRegister) {
+                    loginFormContainer.classList.add('hidden');
+                    registerFormContainer.classList.remove('hidden');
+                } else {
+                    loginFormContainer.classList.remove('hidden');
+                    registerFormContainer.classList.add('hidden');
+                }
+                showModal(authModal, authOverlay);
+            }
+
+            function showProfileModal() {
+                if (!currentUser) return;
+                profileNameHeader.textContent = currentUser.name;
+                profileEmailHeader.textContent = currentUser.email;
+                profileJoinDate.textContent = currentUser.joinDate;
+                profileAddressInput.value = currentUser.address;
+                profileModalImg.src = currentUser.profileImage || defaultProfileIcon.replace('96x96', '96x96').replace('?text=S', `?text=${currentUser.name.charAt(0).toUpperCase()}`);
+                
+                // Reset edit state
+                profileAddressInput.readOnly = true;
+                profileAddressInput.classList.add('bg-gray-100');
+                profileAddressInput.classList.remove('form-input');
+                editAddressBtn.textContent = 'Edit';
+
+                showModal(profileModal, profileOverlay);
+            }
+
+            // --- Event Listeners ---
+            document.querySelectorAll('.category-link, .category-link-mobile').forEach(link => {
+                link.addEventListener('click', handleCategoryClick);
+            });
+
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+            
+            cartIcon.addEventListener('click', (e) => { e.preventDefault(); toggleCart(); });
+            closeCartBtn.addEventListener('click', toggleCart);
+            cartOverlay.addEventListener('click', toggleCart);
+
+            cartItemsContainer.addEventListener('click', (e) => {
+                const target = e.target.closest('button');
+                if (!target) {
+                    const infoArea = e.target.closest('.cart-item-info');
+                    if (infoArea) {
+                        showProductDetail(parseInt(infoArea.dataset.id, 10));
+                    }
+                    return;
+                };
+
+                const productId = parseInt(target.dataset.id, 10);
+                if (target.classList.contains('cart-remove-item')) {
+                    cartItems = cartItems.filter(item => item.id !== productId);
+                    renderCart();
+                } else if (target.classList.contains('cart-quantity-increase')) {
+                    updateCartQuantity(productId, 1);
+                } else if (target.classList.contains('cart-quantity-decrease')) {
+                    updateCartQuantity(productId, -1);
+                }
+            });
+            
+            document.getElementById('product-grid').addEventListener('click', (e) => {
+                if (e.target.closest('.add-to-cart-btn')) handleAddToCart(parseInt(e.target.closest('.add-to-cart-btn').dataset.id, 10));
+                if (e.target.closest('.product-info-trigger')) showProductDetail(parseInt(e.target.closest('.product-info-trigger').dataset.id, 10));
+            });
+            document.getElementById('recommended-grid').addEventListener('click', (e) => {
+                if (e.target.closest('.add-to-cart-btn')) handleAddToCart(parseInt(e.target.closest('.add-to-cart-btn').dataset.id, 10));
+                if (e.target.closest('.product-info-trigger')) showProductDetail(parseInt(e.target.closest('.product-info-trigger').dataset.id, 10));
+            });
+            
+            brandFiltersContainer.addEventListener('click', (e) => {
+                if (e.target.tagName === 'BUTTON') {
+                    activeBrand = e.target.dataset.brand;
+                    const activeCategory = document.querySelector('.category-link.active')?.dataset.category || 'all';
+
+                    brandFiltersContainer.querySelectorAll('.brand-filter-btn').forEach(btn => btn.classList.remove('active'));
+                    e.target.classList.add('active');
+
+                    filterAndRenderProducts(activeCategory, activeBrand, searchInput.value.trim());
+                }
+            });
+            
+            // Modal Listeners
+            closeModalBtn.addEventListener('click', () => hideModal(productDetailModal, productDetailOverlay));
+            productDetailOverlay.addEventListener('click', () => hideModal(productDetailModal, productDetailOverlay));
+            modalFooter.addEventListener('click', (e) => {
+                if(e.target.classList.contains('buy-now-btn')) {
+                    handleAddToCart(parseInt(e.target.dataset.id, 10));
+                    hideModal(productDetailModal, productDetailOverlay);
+                    if(currentUser) toggleCart();
+                }
+            });
+
+            // Search Listeners
+            searchIconBtn.addEventListener('click', () => {
+                navMain.classList.add('opacity-0', 'pointer-events-none');
+                searchBarContainer.classList.remove('opacity-0', 'pointer-events-none');
+                searchInput.focus();
+            });
+
+            const closeSearch = () => {
+                navMain.classList.remove('opacity-0', 'pointer-events-none');
+                searchBarContainer.classList.add('opacity-0', 'pointer-events-none');
+                searchInput.value = '';
+                const activeCategory = document.querySelector('.category-link.active')?.dataset.category || 'all';
+                categoryTitle.textContent = document.querySelector('.category-link.active').textContent;
+                activeBrand = 'all';
+                renderBrandFilters(activeCategory);
+                filterAndRenderProducts(activeCategory, activeBrand, '');
+            };
+            closeSearchBtn.addEventListener('click', closeSearch);
+
+            searchInput.addEventListener('input', (e) => {
+                const searchTerm = e.target.value.trim();
+                const activeCategory = document.querySelector('.category-link.active')?.dataset.category || 'all';
+                categoryTitle.textContent = searchTerm ? `Search results for "${searchTerm}"` : document.querySelector('.category-link.active').textContent;
+                filterAndRenderProducts(activeCategory, activeBrand, searchTerm);
+            });
+            
+            // Checkout Listeners
+            checkoutBtn.addEventListener('click', showCheckoutModal);
+            closeCheckoutBtn.addEventListener('click', () => hideModal(checkoutModal, checkoutOverlay));
+            checkoutOverlay.addEventListener('click', () => hideModal(checkoutModal, checkoutOverlay));
+            checkoutForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                showToast('Order placed successfully!');
+                cartItems = [];
+                renderCart();
+                hideModal(checkoutModal, checkoutOverlay);
+                checkoutForm.reset();
+            });
+            
+            // Auth Listeners
+            profileIconBtn.addEventListener('click', () => {
+                if (currentUser) {
+                    showProfileModal();
+                } else {
+                    showAuthModal();
+                }
+            });
+            closeAuthBtn.addEventListener('click', () => hideModal(authModal, authOverlay));
+            authOverlay.addEventListener('click', () => hideModal(authModal, authOverlay));
+            
+            showRegisterFormBtn.addEventListener('click', (e) => { e.preventDefault(); showAuthModal(true); });
+            showLoginFormBtn.addEventListener('click', (e) => { e.preventDefault(); showAuthModal(false); });
+
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = document.getElementById('login-email').value;
+                const password = document.getElementById('login-password').value;
+                const user = users.find(u => u.email === email && u.password === password);
+
+                if (user) {
+                    currentUser = user;
+                    updateAuthUI();
+                    hideModal(authModal, authOverlay);
+                    showToast(`Welcome back, ${currentUser.name.split(' ')[0]}!`);
+                    loginForm.reset();
+                } else {
+                    showToast('Invalid email or password.', false);
+                }
+            });
+
+            registerForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('register-name').value;
+                const email = document.getElementById('register-email').value;
+                const password = document.getElementById('register-password').value;
+
+                if (users.some(u => u.email === email)) {
+                    showToast('An account with this email already exists.', false);
+                    return;
+                }
+
+                const joinDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+                const newUser = { 
+                    name, 
+                    email,
+                    password,
+                    joinDate: joinDate,
+                    address: 'Not Set',
+                    profileImage: null
+                };
+                users.push(newUser);
+                currentUser = newUser;
+                
+                updateAuthUI();
+                hideModal(authModal, authOverlay);
+                showToast('Account created successfully!');
+                registerForm.reset();
+            });
+
+            // Profile Modal Listeners
+            closeProfileBtn.addEventListener('click', () => hideModal(profileModal, profileOverlay));
+            profileOverlay.addEventListener('click', () => hideModal(profileModal, profileOverlay));
+            logoutBtn.addEventListener('click', () => {
+                currentUser = null;
+                updateAuthUI();
+                cartItems = [];
+                renderCart();
+                hideModal(profileModal, profileOverlay);
+                showToast('You have been logged out.');
+            });
+            
+            profileImageUpload.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file && currentUser) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        const imageUrl = event.target.result;
+                        currentUser.profileImage = imageUrl;
+                        // Also update the master users array
+                        const userInDb = users.find(u => u.email === currentUser.email);
+                        if(userInDb) userInDb.profileImage = imageUrl;
+                        
+                        profileModalImg.src = imageUrl;
+                        updateAuthUI();
+                        showToast('Profile image updated!');
+                    }
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            editAddressBtn.addEventListener('click', () => {
+                const isEditing = !profileAddressInput.readOnly;
+                if (isEditing) {
+                    // Save logic
+                    const newAddress = profileAddressInput.value;
+                    currentUser.address = newAddress;
+                     // Also update the master users array
+                    const userInDb = users.find(u => u.email === currentUser.email);
+                    if(userInDb) userInDb.address = newAddress;
+
+                    profileAddressInput.readOnly = true;
+                    profileAddressInput.classList.add('bg-gray-100');
+                    profileAddressInput.classList.remove('form-input');
+                    editAddressBtn.textContent = 'Edit';
+                    showToast('Address updated successfully!');
+                } else {
+                    // Edit logic
+                    profileAddressInput.readOnly = false;
+                    profileAddressInput.classList.remove('bg-gray-100');
+                    profileAddressInput.classList.add('form-input');
+                    profileAddressInput.focus();
+                    editAddressBtn.textContent = 'Save';
+                }
+            });
+
+            // Login Prompt Listeners
+            closePromptBtn.addEventListener('click', () => hideModal(loginPromptModal, loginPromptOverlay));
+            loginPromptOverlay.addEventListener('click', () => hideModal(loginPromptModal, loginPromptOverlay));
+            promptLoginBtn.addEventListener('click', () => {
+                hideModal(loginPromptModal, loginPromptOverlay);
+                showAuthModal(false);
+            });
+            promptRegisterBtn.addEventListener('click', () => {
+                hideModal(loginPromptModal, loginPromptOverlay);
+                showAuthModal(true);
+            });
+
+            // --- Initial Render ---
+            renderBrandFilters('all');
+            filterAndRenderProducts();
+            const shuffled = [...products].sort(() => 0.5 - Math.random());
+            renderProducts(shuffled.slice(0, 4), recommendedGrid);
+            renderCart();
+            updateAuthUI();
+        });
+    </script>
+</body>
+</html>
+
